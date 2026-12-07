@@ -299,7 +299,6 @@ Lakukan rangkaian pengujian berikut setelah instalasi selesai (contoh log hasil 
 
 | No | Nama Anggota | NIM | Kontribusi |
 | :-: | :--- | :--- | :--- |
-| 1 | *[Nama Anggota 1]* | *[NIM]* | *[Perancangan skematik & perakitan hardware]* |
-| 2 | *[Nama Anggota 2]* | *[NIM]* | *[Pengembangan firmware ESP32 & integrasi sensor/aktuator]* |
-| 3 | *[Nama Anggota 3]* | *[NIM]* | *[Pengembangan dashboard web & integrasi MQTT]* |
-| 4 | *[Nama Anggota 4]* | *[NIM]* | *[Pengujian sistem, kalibrasi, & dokumentasi]* |
+| 1 | Muhammad Iffat Nouranda Elfandi | 24/541459/PA/22974 | Perakitan & Mendesain 3D Greenhouse |
+| 2 | Tifathul Malik Nobelio | 24/540670/PA/22958 | Pengembangan firmware ESP32 & Pengembangan dashboard web |
+| 3 | Sabrina Alifia Ratih | 24/535929/PA/22737 | Perancang Skematik & integrasi sensor/aktuator |
