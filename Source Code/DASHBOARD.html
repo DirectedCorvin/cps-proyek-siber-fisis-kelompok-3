@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RHCP - Smart Green House</title>
+  <style>
+    :root {
+      --bg: #eef3ea;
+      --panel: #fbfdf8;
+      --ink: #1c2a1f;
+      --mut: #5d6f60;
+      --line: #d3dfcb;
+      --leaf: #2f6b3c;
+      --soft: #e2ecdb;
+      --ok: #2f8f4e;
+      --bad: #c0392b;
+      --off: #aab8a8;
+      --dht: #d9593d;
+      --soil: #8a5a2b;
+      --ldr: #b78f0a;
+      --sonar: #2a7fc4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121a14;
+        --panel: #1a251d;
+        --ink: #e6efe3;
+        --mut: #93a695;
+        --line: #2c3c30;
+        --leaf: #7cc48c;
+        --soft: #223127;
+        --ok: #6fd08a;
+        --bad: #f0735f;
+        --off: #4a5a4d;
+        --dht: #f27a6b;
+        --soil: #c99a64;
+        --ldr: #e8c547;
+        --sonar: #5db0f0;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header & Status Bar */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: var(--leaf);
+    }
+
+    .sub {
+      margin: 2px 0 0;
+      color: var(--mut);
+      font-size: 14px;
+    }
+
+    .bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--panel);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--off);
+      display: inline-block;
+      flex: none;
+    }
+
+    .dot.ok {
+      background: var(--ok);
+    }
+
+    .dot.bad {
+      background: var(--bad);
+    }
+
+    /* Buttons, Selects & Toolbar */
+    button,
+    select {
+      font: inherit;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--soft);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    button.main {
+      background: var(--leaf);
+      border-color: var(--leaf);
+      color: var(--bg);
+    }
+
+    button.main:hover:not(:disabled) {
+      background: var(--leaf);
+      filter: brightness(1.1);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--leaf);
+      outline-offset: 2px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 16px 0 4px;
+    }
+
+    .tools label {
+      font-size: 13px;
+      color: var(--mut);
+    }
+
+    /* Grid & Cards */
+    h2 {
+      font-size: 16px;
+      margin: 24px 0 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .tile {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--c);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .lab {
+      color: var(--mut);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lab .dot {
+      background: var(--c);
+    }
+
+    .lab .g {
+      margin-left: auto;
+      font-size: 12px;
+    }
+
+    .val {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+    }
+
+    .val small {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--mut);
+      margin-left: 3px;
+    }
+
+    .val.st {
+      color: var(--c);
+    }
+
+    .val.st.off {
+      color: var(--mut);
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--mut);
+      min-height: 20px;
+    }
+
+    .note.warn {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Charts & Axis */
+    svg.ch {
+      width: 100%;
+      height: 72px;
+      display: block;
+      margin-top: 6px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    svg.ch .l {
+      fill: none;
+      stroke: var(--c);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    svg.ch .a {
+      fill: var(--c);
+      fill-opacity: 0.22;
+      stroke: none;
+    }
+
+    svg.ch .b {
+      stroke: var(--line);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    svg.ch .cur {
+      stroke: var(--mut);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      vector-effect: non-scaling-stroke;
+      visibility: hidden;
+    }
+
+    .ax {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--mut);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ax .rd {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Settings Modal */
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 20px;
+      max-width: 440px;
+      width: calc(100% - 32px);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    dialog label {
+      display: block;
+      margin: 10px 0 3px;
+      font-size: 13px;
+      color: var(--mut);
+    }
+
+    dialog input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--mut);
+      margin: 6px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Smart Green House</h1>
+        <p class="sub" id="last">Menunggu data dari ESP32…</p>
+      </div>
+      <div class="bar">
+        <span class="pill">
+          <span class="dot" id="dBroker"></span>
+          <span id="tBroker">Broker: memutus</span>
+        </span>
+        <span class="pill">
+          <span class="dot" id="dDev"></span>
+          <span id="tDev">ESP32: belum ada status</span>
+        </span>
+        <button id="btnSet">Pengaturan</button>
+      </div>
+    </header>
+
+    <div class="tools">
+      <label for="win">Rentang grafik</label>
+      <select id="win">
+        <option value="300000">5 menit</option>
+        <option value="1800000" selected>30 menit</option>
+        <option value="3600000">1 jam</option>
+        <option value="21600000">6 jam</option>
+        <option value="0">Semua data</option>
+      </select>
+
+      <label for="fmt" style="margin-left: 8px">Format CSV</label>
+      <select id="fmt">
+        <option value="id">Excel Indonesia (pemisah titik koma, desimal koma)</option>
+        <option value="en">Standar (pemisah koma, desimal titik)</option>
+      </select>
+
+      <button class="main" id="btnCsv" disabled>Unduh CSV (0 baris)</button>
+    </div>
+
+    <h2>Sensor</h2>
+    <div class="grid" id="gS"></div>
+
+    <h2>Status aktuator</h2>
+    <div class="grid" id="gA"></div>
+  </div>
+
+  <dialog id="dlg">
+    <b>Pengaturan MQTT</b>
+    <label for="cUrl">URL broker (WebSocket)</label>
+    <input id="cUrl" placeholder="wss://broker.hivemq.com:8884/mqtt">
+    <p class="hint">Browser memakai WebSocket (ws:// atau wss://), bukan port 1883 yang dipakai ESP32.</p>
+
+    <label for="cData">Topik data</label>
+    <input id="cData">
+
+    <label for="cStat">Topik status</label>
+    <input id="cStat">
+
+    <label for="cUser">Username (opsional)</label>
+    <input id="cUser" autocomplete="off">
+
+    <label for="cPass">Password (opsional)</label>
+    <input id="cPass" type="password" autocomplete="off">
+
+    <div class="row">
+      <button id="cCancel">Batal</button>
+      <button class="main" id="cSave">Simpan dan sambungkan</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, "0");
+
+    const fT = t => {
+      const d = new Date(t);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    };
+
+    const fD = t => {
+      const d = new Date(t);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${fT(t)}`;
+    };
+
+    /* Warna per sensor: parameter dari sensor yang sama memakai warna yang sama. */
+    const SENS = [
+      { k: "suhu", l: "Suhu udara", g: "DHT22", u: "°C", c: "dht", d: 1 },
+      { k: "kelembapan", l: "Kelembapan udara", g: "DHT22", u: "%", c: "dht", d: 1 },
+      {
+        k: "tanah",
+        l: "Kelembapan tanah",
+        g: "Soil moisture",
+        u: "%",
+        c: "soil",
+        d: 0,
+        min: 0,
+        max: 100,
+        n: v => (v < 30 ? "Kering" : v < 70 ? "Lembap" : "Basah")
+      },
+      {
+        k: "cahaya",
+        l: "Intensitas cahaya",
+        g: "LDR",
+        u: "%",
+        c: "ldr",
+        d: 0,
+        min: 0,
+        max: 100,
+        n: v => (v < 30 ? "Gelap" : v < 70 ? "Redup" : "Terang")
+      },
+      {
+        k: "jarak",
+        l: "Jarak",
+        g: "HC-SR04",
+        u: "cm",
+        c: "sonar",
+        d: 1,
+        n: v => (v > 10 ? "⚠ Lebih dari 10 cm" : "Dalam batas"),
+        w: v => v > 10
+      }
+    ];
+
+    /* Aktuator memakai warna sensor yang memicunya. */
+    const ACT = [
+      { k: "kipas", l: "Kipas", g: "dipicu suhu", c: "dht" },
+      { k: "pompa", l: "Pompa", g: "dipicu kelembapan tanah", c: "soil" },
+      { k: "led", l: "LED", g: "mengikuti kipas", c: "dht" }
+    ];
+
+    function tile(o, dig) {
+      return `
+        <div class="tile" style="--c:var(--${o.c})">
+          <div class="lab">
+            <i class="dot"></i>${o.l}
+            <span class="g">${o.g}</span>
+          </div>
+          <div class="val${dig ? " st" : ""}" id="v-${o.k}">
+            –${dig ? "" : `<small>${o.u}</small>`}
+          </div>
+          <div class="note" id="n-${o.k}"></div>
+          <svg class="ch" id="s-${o.k}" viewBox="0 0 300 64" preserveAspectRatio="none">
+            <line class="b" x1="0" y1="63" x2="300" y2="63"/>
+            <path class="a"/>
+            <path class="l"/>
+            <line class="cur" y1="0" y2="64"/>
+          </svg>
+          <div class="ax">
+            <span id="x0-${o.k}"></span>
+            <span class="rd" id="rd-${o.k}"></span>
+            <span id="x1-${o.k}"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    $("gS").innerHTML = SENS.map(o => tile(o, false)).join("");
+    $("gA").innerHTML = ACT.map(o => tile(o, true)).join("");
+
+    const LOG = [];
+    const LOGMAX = 100000;
+    let VIEW = [];
+    let CH = {};
+    let pend = false;
+
+    function view() {
+      if (!LOG.length) return [];
+      const w = +$("win").value;
+      const t1 = LOG[LOG.length - 1].t;
+      return w ? LOG.filter(r => r.t >= t1 - w) : LOG;
+    }
+
+    function draw(o, dig) {
+      const k = o.k;
+      const svg = $("s-" + k);
+      const a = svg.querySelector(".a");
+      const l = svg.querySelector(".l");
+      const rows = VIEW.filter(r => r[k] !== null && r[k] !== undefined);
+
+      if (!rows.length) {
+        a.setAttribute("d", "");
+        l.setAttribute("d", "");
+        CH[k] = null;
+        return;
+      }
+
+      const t0 = rows[0].t;
+      const span = Math.max(rows[rows.length - 1].t - t0, 1000);
+      const X = t => (((t - t0) / span) * 300).toFixed(1);
+      let d = "";
+      let Y;
+
+      if (dig) {
+        Y = v => (v ? 8 : 56);
+        const rr = rows.filter((r, i) => i === 0 || i === rows.length - 1 || r[k] !== rows[i - 1][k]);
+        d = `M${X(rr[0].t)},${Y(rr[0][k])}`;
+        for (let i = 1; i < rr.length; i++) {
+          d += ` L${X(rr[i].t)},${Y(rr[i - 1][k])} L${X(rr[i].t)},${Y(rr[i][k])}`;
+        }
+        a.setAttribute("d", `${d} L${X(rr[rr.length - 1].t)},62 L${X(rr[0].t)},62 Z`);
+      } else {
+        const vs = rows.map(r => r[k]);
+        let lo = o.min !== undefined ? o.min : vs.reduce((m, v) => (v < m ? v : m), Infinity);
+        let hi = o.max !== undefined ? o.max : vs.reduce((m, v) => (v > m ? v : m), -Infinity);
+
+        if (hi - lo < 1) {
+          lo -= 0.5;
+          hi += 0.5;
+        }
+
+        Y = v => (58 - ((v - lo) / (hi - lo)) * 50).toFixed(1);
+
+        let pen = false;
+        const st = Math.ceil(VIEW.length / 600);
+        VIEW.filter((r, i) => i % st === 0 || i === VIEW.length - 1).forEach(r => {
+          const v = r[k];
+          if (v === null || v === undefined) {
+            pen = false;
+            return;
+          }
+          d += `${pen ? " L" : " M"}${X(r.t)},${Y(v)}`;
+          pen = true;
+        });
+
+        a.setAttribute("d", "");
+      }
+
+      l.setAttribute("d", d);
+      CH[k] = { rows, t0, span };
+      $("x0-" + k).textContent = fT(t0);
+      $("x1-" + k).textContent = fT(rows[rows.length - 1].t);
+    }
+
+    function hover(o, dig, e) {
+      const c = CH[o.k];
+      if (!c) return;
+
+      const svg = $("s-" + o.k);
+      const r0 = svg.getBoundingClientRect();
+      const tt = c.t0 + Math.min(Math.max((e.clientX - r0.left) / r0.width, 0), 1) * c.span;
+
+      let best = c.rows[0];
+      c.rows.forEach(r => {
+        if (Math.abs(r.t - tt) < Math.abs(best.t - tt)) best = r;
+      });
+
+      const cur = svg.querySelector(".cur");
+      const x = ((best.t - c.t0) / c.span) * 300;
+      cur.setAttribute("x1", x);
+      cur.setAttribute("x2", x);
+      cur.style.visibility = "visible";
+
+      const v = best[o.k];
+      const valText = dig ? (v ? "ON" : "OFF") : `${v.toFixed(o.d)} ${o.u}`;
+      $("rd-" + o.k).textContent = `${fT(best.t)} · ${valText}`;
+    }
+
+    function leave(o) {
+      $("s-" + o.k).querySelector(".cur").style.visibility = "hidden";
+      $("rd-" + o.k).textContent = "";
+    }
+
+    SENS.forEach(o => {
+      const s = $("s-" + o.k);
+      s.onpointermove = e => hover(o, false, e);
+      s.onpointerleave = () => leave(o);
+    });
+
+    ACT.forEach(o => {
+      const s = $("s-" + o.k);
+      s.onpointermove = e => hover(o, true, e);
+      s.onpointerleave = () => leave(o);
+    });
+
+    function redraw() {
+      VIEW = view();
+      const last = LOG[LOG.length - 1];
+      if (!last) return;
+
+      SENS.forEach(o => {
+        const v = last[o.k];
+        const el = $("v-" + o.k);
+        const n = $("n-" + o.k);
+
+        el.innerHTML = `${v === null ? "–" : v.toFixed(o.d)}<small>${o.u}</small>`;
+
+        if (v === null) {
+          n.textContent = "⚠ Sensor tidak terbaca";
+          n.className = "note warn";
+        } else {
+          n.textContent = o.n ? o.n(v) : "";
+          n.className = "note" + (o.w && o.w(v) ? " warn" : "");
+        }
+
+        draw(o, false);
+      });
+
+      ACT.forEach(o => {
+        const v = last[o.k];
+        const el = $("v-" + o.k);
+        el.textContent = v ? "ON" : "OFF";
+        el.className = "val st" + (v ? "" : " off");
+
+        let i = LOG.length - 1;
+        while (i > 0 && LOG[i - 1][o.k] === v) i--;
+
+        $("n-" + o.k).textContent =
+          `${v ? "Menyala" : "Mati"} sejak ${fT(LOG[i].t)}${i === 0 ? " (data pertama)" : ""}`;
+
+        draw(o, true);
+      });
+    }
+
+    function addRow(d) {
+      const num = v => (typeof v === "number" && isFinite(v) ? v : null);
+      const on = v => (v === 1 || v === true ? 1 : 0);
+
+      LOG.push({
+        t: Date.now(),
+        suhu: num(d.suhu),
+        kelembapan: num(d.kelembapan),
+        tanah: num(d.tanah),
+        cahaya: num(d.cahaya),
+        jarak: num(d.jarak),
+        kipas: on(d.kipas),
+        pompa: on(d.pompa),
+        led: on(d.led)
+      });
+
+      if (LOG.length > LOGMAX) LOG.shift();
+      lastMsg = Date.now();
+
+      $("btnCsv").disabled = false;
+      $("btnCsv").textContent = `Unduh CSV (${LOG.length} baris)`;
+
+      if (!pend) {
+        pend = true;
+        setTimeout(() => {
+          pend = false;
+          redraw();
+        }, 250);
+      }
+    }
+
+    $("win").onchange = redraw;
+
+    /* ---------- CSV ---------- */
+    $("btnCsv").onclick = () => {
+      if (!LOG.length) return;
+
+      const id = $("fmt").value === "id";
+      const sep = id ? ";" : ",";
+      const f = v => (v === null ? "" : String(v).replace(".", id ? "," : "."));
+
+      const head = [
+        "Timestamp",
+        "Suhu (C)",
+        "Kelembapan udara (%)",
+        "Kelembapan tanah (%)",
+        "Cahaya (%)",
+        "Jarak (cm)",
+        "Kipas (1=ON)",
+        "Pompa (1=ON)",
+        "LED (1=ON)"
+      ];
+
+      const lines = [head.join(sep)].concat(
+        LOG.map(r =>
+          [
+            fD(r.t),
+            f(r.suhu),
+            f(r.kelembapan),
+            f(r.tanah),
+            f(r.cahaya),
+            f(r.jarak),
+            r.kipas,
+            r.pompa,
+            r.led
+          ].join(sep)
+        )
+      );
+
+      const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      const n = new Date(LOG[0].t);
+
+      a.href = URL.createObjectURL(blob);
+      a.download = `greenhouse_${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}_${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}.csv`;
+
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+
+    /* ---------- MQTT ---------- */
+    const DEF = {
+      url: "wss://broker.hivemq.com:8884/mqtt",
+      data: "greenhouse/data",
+      stat: "greenhouse/status",
+      user: "",
+      pass: ""
+    };
+
+    let cfg = { ...DEF };
+    let client = null;
+    let lastMsg = 0;
+
+    try {
+      Object.assign(cfg, JSON.parse(localStorage.getItem("ghCfg") || "{}"));
+    } catch (e) {}
+
+    function setBroker(ok, txt) {
+      $("dBroker").className = "dot " + (ok ? "ok" : "bad");
+      $("tBroker").textContent = txt;
+    }
+
+    function setDev(s) {
+      const isOnline = s === "online";
+      $("dDev").className = "dot " + (isOnline ? "ok" : "bad");
+      $("tDev").textContent = "ESP32: " + (isOnline ? "online" : "offline");
+    }
+
+    setInterval(() => {
+      if (!lastMsg) return;
+      const s = Math.round((Date.now() - lastMsg) / 1000);
+      $("last").textContent =
+        s < 3
+          ? "Data baru saja diterima"
+          : `Data terakhir ${s} detik lalu${s > 20 ? " (kemungkinan data lama)" : ""}`;
+    }, 1000);
+
+    function connect() {
+      if (client) {
+        try {
+          client.end(true);
+        } catch (e) {}
+      }
+
+      if (typeof mqtt === "undefined") {
+        setBroker(false, "Library MQTT gagal dimuat (cek internet)");
+        return;
+      }
+
+      setBroker(false, "Broker: menyambung…");
+
+      const opts = {
+        clientId: "ghdash-" + Math.random().toString(16).slice(2, 10),
+        reconnectPeriod: 3000,
+        connectTimeout: 8000
+      };
+
+      if (cfg.user) {
+        opts.username = cfg.user;
+        opts.password = cfg.pass;
+      }
+
+      client = mqtt.connect(cfg.url, opts);
+
+      client.on("connect", () => {
+        setBroker(true, "Broker: terhubung");
+        client.subscribe([cfg.data, cfg.stat]);
+      });
+
+      client.on("reconnect", () => setBroker(false, "Broker: menyambung ulang…"));
+      client.on("close", () => setBroker(false, "Broker: terputus"));
+      client.on("error", e => setBroker(false, "Broker: error (" + (e.message || e) + ")"));
+
+      client.on("message", (t, m) => {
+        const s = m.toString();
+        if (t === cfg.stat) {
+          setDev(s.trim());
+          return;
+        }
+        if (t === cfg.data) {
+          try {
+            addRow(JSON.parse(s));
+          } catch (e) {
+            console.warn("Payload bukan JSON:", s);
+          }
+        }
+      });
+    }
+
+    const dlg = $("dlg");
+
+    $("btnSet").onclick = () => {
+      $("cUrl").value = cfg.url;
+      $("cData").value = cfg.data;
+      $("cStat").value = cfg.stat;
+      $("cUser").value = cfg.user;
+      $("cPass").value = cfg.pass;
+      dlg.showModal();
+    };
+
+    $("cCancel").onclick = () => dlg.close();
+
+    $("cSave").onclick = () => {
+      cfg = {
+        url: $("cUrl").value.trim() || DEF.url,
+        data: $("cData").value.trim() || DEF.data,
+        stat: $("cStat").value.trim() || DEF.stat,
+        user: $("cUser").value,
+        pass: $("cPass").value
+      };
+
+      try {
+        localStorage.setItem("ghCfg", JSON.stringify(cfg));
+      } catch (e) {}
+
+      dlg.close();
+      connect();
+    };
+
+    connect();
+  </script>
+</body>
+</html>

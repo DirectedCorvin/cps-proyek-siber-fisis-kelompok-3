@@ -1,0 +1,13 @@
+const char* ssid     = "PunyaMalik";
+const char* password = "cihuyawok";
+
+// --- Broker MQTT ---
+const char* MQTT_HOST = "broker.hivemq.com";   // ganti dengan host/IP broker
+const uint16_t MQTT_PORT = 1883;               // port TCP (bukan port WebSocket)
+const char* MQTT_USER = "";                    // kosongkan jika tanpa autentikasi
+const char* MQTT_PASS = "";
+const char* MQTT_CLIENT_ID = "smart-greenhouse-esp32-01";   // harus unik per perangkat
+
+// --- Topik ---
+const char* TOPIC_DATA   = "greenhouse/data";     // data sensor + aktuator (JSON)
+const char* TOPIC_STATUS = "greenhouse/status";   // online / offline
