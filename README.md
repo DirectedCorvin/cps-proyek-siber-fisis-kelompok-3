@@ -277,17 +277,13 @@ Lakukan rangkaian pengujian berikut setelah instalasi selesai (contoh log hasil 
 
 ## 7. Hasil Utama Proyek
 
-<!-- TODO: Lengkapi bagian ini dengan ringkasan hasil pengujian, analisis data log CSV, serta dokumentasi foto/grafik performa sistem. -->
-
-*_[Belum diisi — akan ditambahkan setelah pengujian akhir dan analisis data selesai.]_*
+Berdasarkan serangkaian pengujian unit hingga skenario gangguan, sistem RHCP berhasil beroperasi 100% sesuai logika otomatisasi dan proteksi fisik yang dirancang. Respons aktuator berjalan sangat cepat, di mana pompa aktif dalam waktu kurang dari 1 detik saat tanah terdeteksi kering, dan histeresis kipas bekerja presisi. Dari sisi jaringan, komunikasi MQTT menunjukkan performa yang stabil.
 
 ---
 
 ## 8. Tautan Video Demonstrasi
 
-<!-- TODO: Masukkan tautan video demonstrasi proyek (YouTube / Google Drive). -->
-
-*_[Belum diisi — tautan video demonstrasi akan ditambahkan di sini.]_*
+https://youtu.be/-LbparQvldY
 
 ---
 
